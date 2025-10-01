@@ -31,9 +31,9 @@ export default function ListingDetail() {
       <div className="min-h-screen bg-background">
         <Header />
         <div className="container mx-auto px-4 py-8 text-center">
-          <p className="text-muted-foreground">Sludinājums nav atrasts</p>
+          <p className="text-muted-foreground">Listing not found</p>
           <Button onClick={() => navigate("/")} className="mt-4">
-            Atpakaļ uz sākumu
+            Back to Home
           </Button>
         </div>
       </div>
@@ -45,7 +45,7 @@ export default function ListingDetail() {
     const minBid = (listing.currentBid || listing.price) + 1;
     
     if (amount < minBid) {
-      toast.error(`Likme jābūt vismaz €${minBid}`);
+      toast.error(`Bid must be at least $${minBid}`);
       return;
     }
 
@@ -62,7 +62,7 @@ export default function ListingDetail() {
     localStorage.setItem("listings", JSON.stringify(updatedListings));
     setListing(updatedListing);
     
-    toast.success("Likme veiksmīgi iesniegta!");
+    toast.success("Bid placed successfully!");
   };
 
   const nextImage = () => {
@@ -86,7 +86,7 @@ export default function ListingDetail() {
           className="mb-6"
         >
           <ChevronLeft className="h-4 w-4 mr-2" />
-          Atpakaļ uz sludinājumiem
+          Back to listings
         </Button>
 
         <div className="grid md:grid-cols-2 gap-8">
@@ -145,8 +145,8 @@ export default function ListingDetail() {
           {/* Listing Details */}
           <div className="space-y-6">
             <div>
-              <div className="flex items-start justify-between gap-4 mb-4">
-                <h1 className="text-4xl font-bold text-foreground leading-tight">{listing.title}</h1>
+              <div className="flex items-start justify-between gap-4 mb-2">
+                <h1 className="text-4xl font-bold text-foreground">{listing.title}</h1>
                 <Badge variant="secondary">{listing.category}</Badge>
               </div>
               
@@ -157,24 +157,24 @@ export default function ListingDetail() {
               {listing.biddingEnabled ? (
                 <div className="space-y-4">
                   <div>
-                    <p className="text-sm text-muted-foreground mb-1">Pašreizējā likme</p>
+                    <p className="text-sm text-muted-foreground mb-1">Current bid</p>
                     <p className="text-4xl font-bold text-primary">
-                      €{listing.currentBid || listing.price}
+                      ${listing.currentBid || listing.price}
                     </p>
                     <p className="text-sm text-muted-foreground mt-1">
-                      {listing.bidsCount || 0} likmes iesniegtas
+                      {listing.bidsCount || 0} bids placed
                     </p>
                   </div>
 
                   {listing.endTime && (
                     <div className="flex items-center gap-2 text-muted-foreground">
                       <Clock className="h-4 w-4" />
-                      <span className="text-sm">Izsole beidzas drīz</span>
+                      <span className="text-sm">Auction ends soon</span>
                     </div>
                   )}
 
                   <div className="pt-4 border-t border-border space-y-3">
-                    <Label htmlFor="bid">Tava likme (minimums €{(listing.currentBid || listing.price) + 1})</Label>
+                    <Label htmlFor="bid">Your bid (minimum ${(listing.currentBid || listing.price) + 1})</Label>
                     <div className="flex gap-2">
                       <Input
                         id="bid"
@@ -182,10 +182,10 @@ export default function ListingDetail() {
                         step="0.01"
                         value={bidAmount}
                         onChange={(e) => setBidAmount(e.target.value)}
-                        placeholder="Ievadi likmes summu"
+                        placeholder="Enter bid amount"
                       />
-                      <Button onClick={handleBid} className="shrink-0 bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
-                        Iesniegt Likmi
+                      <Button onClick={handleBid} className="shrink-0">
+                        Place Bid
                       </Button>
                     </div>
                   </div>
@@ -193,23 +193,23 @@ export default function ListingDetail() {
               ) : (
                 <div className="space-y-4">
                   <div>
-                    <p className="text-sm text-muted-foreground mb-1">Cena</p>
+                    <p className="text-sm text-muted-foreground mb-1">Price</p>
                     <p className="text-4xl font-bold text-foreground">
-                      €{listing.price}
+                      ${listing.price}
                     </p>
                   </div>
                   
-                  <Button className="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90" size="lg">
-                    Sazināties ar pārdevēju
+                  <Button className="w-full" size="lg">
+                    Contact Seller
                   </Button>
                 </div>
               )}
             </Card>
 
-            <Card className="p-6 bg-muted/30 border-border">
-              <h3 className="font-semibold mb-2">Informācija par pārdevēju</h3>
+            <Card className="p-6 bg-muted/50">
+              <h3 className="font-semibold mb-2">Seller Information</h3>
               <p className="text-sm text-muted-foreground">
-                Visi darījumi ir droši. Sazinies ar pārdevēju papildu informācijai.
+                All transactions are secure. Contact the seller for more details.
               </p>
             </Card>
           </div>
