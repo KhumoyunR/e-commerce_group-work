@@ -65,14 +65,14 @@ export default function CreateListing() {
       
       <main className="container mx-auto px-4 py-8 max-w-3xl">
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-foreground mb-2">Create New Listing</h1>
-          <p className="text-muted-foreground">Fill in the details to list your item</p>
+          <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-2">Izveidot Jaunu Sludinājumu</h1>
+          <p className="text-muted-foreground">Aizpildi informāciju, lai publicētu savu preci</p>
         </div>
 
-        <Card className="p-6">
+        <Card className="p-6 shadow-lg border-border">
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="images">Images (up to 5)</Label>
+              <Label htmlFor="images">Attēli (līdz 5)</Label>
               <div className="grid grid-cols-5 gap-4">
                 {images.map((image, index) => (
                   <div key={index} className="relative aspect-square rounded-lg overflow-hidden bg-muted">
@@ -103,39 +103,39 @@ export default function CreateListing() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="title">Title</Label>
+              <Label htmlFor="title">Nosaukums</Label>
               <Input
                 id="title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g., Vintage Leather Jacket"
+                placeholder="piem., Vintage āda jaka"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="category">Category</Label>
+              <Label htmlFor="category">Kategorija</Label>
               <Input
                 id="category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                placeholder="e.g., Fashion, Electronics, Home"
+                placeholder="piem., Apģērbs, Tehnika, Mājai"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description">Apraksts</Label>
               <Textarea
                 id="description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe your item in detail..."
+                placeholder="Apraksti savu preci detalizēti..."
                 rows={6}
               />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="price">
-                {biddingEnabled ? "Starting Price" : "Price"} ($)
+                {biddingEnabled ? "Sākumcena" : "Cena"} (€)
               </Label>
               <Input
                 id="price"
@@ -147,11 +147,11 @@ export default function CreateListing() {
               />
             </div>
 
-            <div className="flex items-center justify-between p-4 rounded-lg bg-muted/50">
+            <div className="flex items-center justify-between p-4 rounded-lg bg-gradient-to-r from-primary/5 to-secondary/5 border border-primary/10">
               <div className="space-y-0.5">
-                <Label htmlFor="bidding">Enable Bidding</Label>
+                <Label htmlFor="bidding">Ieslēgt Izsoli</Label>
                 <p className="text-sm text-muted-foreground">
-                  Allow buyers to place bids on your item
+                  Ļauj pircējiem piedāvāt cenu par preci
                 </p>
               </div>
               <Switch
@@ -168,10 +168,10 @@ export default function CreateListing() {
                 onClick={() => navigate("/")}
                 className="flex-1"
               >
-                Cancel
+                Atcelt
               </Button>
-              <Button type="submit" className="flex-1">
-                Create Listing
+              <Button type="submit" className="flex-1 bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">
+                Izveidot Sludinājumu
               </Button>
             </div>
           </form>
