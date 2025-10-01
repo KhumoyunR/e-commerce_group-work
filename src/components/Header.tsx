@@ -1,0 +1,38 @@
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Plus, Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+
+export const Header = () => {
+  return (
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
+      <div className="container mx-auto px-4 py-4">
+        <div className="flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center gap-2">
+            <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center text-primary-foreground font-bold text-xl">
+              M
+            </div>
+            <span className="text-2xl font-bold text-foreground">MarketHub</span>
+          </Link>
+
+          <div className="hidden md:flex flex-1 max-w-xl mx-8">
+            <div className="relative w-full">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+              <Input
+                placeholder="Search for items..."
+                className="pl-10 bg-muted/50"
+              />
+            </div>
+          </div>
+
+          <Link to="/create">
+            <Button className="gap-2">
+              <Plus className="h-4 w-4" />
+              <span className="hidden sm:inline">List Item</span>
+            </Button>
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+};
