@@ -9,11 +9,12 @@ export interface Listing {
   description: string;
   price: number;
   images: string[];
-  biddingEnabled: boolean;
-  currentBid?: number;
-  bidsCount?: number;
-  endTime?: string;
-  category: string;
+  stock_quantity: number;
+  categories?: {
+    id: string;
+    name: string;
+    slug: string;
+  };
 }
 
 interface ListingCardProps {
@@ -38,7 +39,7 @@ export const ListingCard = ({ listing }: ListingCardProps) => {
               {listing.title}
             </h3>
             <Badge variant="secondary" className="shrink-0 text-xs">
-              {listing.category}
+              {listing.categories?.name || "Other"}
             </Badge>
           </div>
           
@@ -47,33 +48,20 @@ export const ListingCard = ({ listing }: ListingCardProps) => {
           </p>
           
           <div className="flex items-center justify-between pt-2 border-t border-border">
-            {listing.biddingEnabled ? (
-              <div>
-                <p className="text-xs text-muted-foreground">Current bid</p>
-                <p className="text-xl font-bold text-primary">
-                  ${listing.currentBid || listing.price}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {listing.bidsCount || 0} bids
-                </p>
-              </div>
-            ) : (
-              <div>
-                <p className="text-xs text-muted-foreground">Fixed price</p>
-                <p className="text-xl font-bold text-foreground">
-                  ${listing.price}
-                </p>
-              </div>
-            )}
+            <div>
+              <p className="text-xs text-muted-foreground">Price</p>
+              <p className="text-xl font-bold text-foreground">
+                ${listing.price}
+              </p>
+            </div>
             
-            {listing.biddingEnabled && listing.endTime && (
-              <div className="text-right">
-                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <Clock className="h-3 w-3" />
-                  <span>Ends soon</span>
-                </div>
-              </div>
-            )}
+            <div className="text-right">
+              <p className="text-xs text-muted-foreground">
+                {listing.stock_quantity > 0 
+                  ? `${listing.stock_quantity} left` 
+                  : "Sold out"}
+              </p>
+            </div>
           </div>
         </div>
       </Card>

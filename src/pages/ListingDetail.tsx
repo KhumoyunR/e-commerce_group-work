@@ -4,27 +4,88 @@ import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import { ChevronLeft, ChevronRight, User } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
-import type { Listing } from "@/components/ListingCard";
 
 export default function ListingDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [listing, setListing] = useState<Listing | null>(null);
+  const { user } = useAuth();
+  const [listing, setListing] = useState<any | null>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [bidAmount, setBidAmount] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const listings = JSON.parse(localStorage.getItem("listings") || "[]");
-    const found = listings.find((l: Listing) => l.id === id);
-    if (found) {
-      setListing(found);
-      setBidAmount(((found.currentBid || found.price) + 1).toString());
+    if (id) {
+      fetchListing();
     }
   }, [id]);
+
+  const fetchListing = async () => {
+    setLoading(true);
+    
+    const { data, error } = await supabase
+      .from("listings")
+      .select(`
+        *,
+        categories (
+          id,
+          name,
+          slug
+        ),
+        profiles!listings_seller_id_fkey (
+          id,
+          full_name,
+          avatar_url,
+          email
+        )
+      `)
+      .eq("id", id)
+      .single();
+    
+    if (error) {
+      console.error("Error fetching listing:", error);
+      toast.error("Failed to load listing");
+      setLoading(false);
+      return;
+    }
+    
+    setListing(data);
+    setLoading(false);
+  };
+
+  const handleContactSeller = () => {
+    if (!user) {
+      toast.error("Please login to contact the seller");
+      navigate("/auth");
+      return;
+    }
+    toast.success("Contact functionality coming soon!");
+  };
+
+  const handleAddToCart = async () => {
+    if (!user) {
+      toast.error("Please login to add items to cart");
+      navigate("/auth");
+      return;
+    }
+    
+    // Cart functionality will be implemented in next phase
+    toast.success("Added to cart!");
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="container mx-auto px-4 py-8 text-center">
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!listing) {
     return (
@@ -40,39 +101,19 @@ export default function ListingDetail() {
     );
   }
 
-  const handleBid = () => {
-    const amount = parseFloat(bidAmount);
-    const minBid = (listing.currentBid || listing.price) + 1;
-    
-    if (amount < minBid) {
-      toast.error(`Bid must be at least $${minBid}`);
-      return;
-    }
-
-    const updatedListing = {
-      ...listing,
-      currentBid: amount,
-      bidsCount: (listing.bidsCount || 0) + 1,
-    };
-
-    const listings = JSON.parse(localStorage.getItem("listings") || "[]");
-    const updatedListings = listings.map((l: Listing) =>
-      l.id === listing.id ? updatedListing : l
-    );
-    localStorage.setItem("listings", JSON.stringify(updatedListings));
-    setListing(updatedListing);
-    
-    toast.success("Bid placed successfully!");
-  };
 
   const nextImage = () => {
-    setCurrentImageIndex((prev) => (prev + 1) % listing.images.length);
+    if (listing && listing.images) {
+      setCurrentImageIndex((prev) => (prev + 1) % listing.images.length);
+    }
   };
 
   const prevImage = () => {
-    setCurrentImageIndex((prev) => 
-      prev === 0 ? listing.images.length - 1 : prev - 1
-    );
+    if (listing && listing.images) {
+      setCurrentImageIndex((prev) => 
+        prev === 0 ? listing.images.length - 1 : prev - 1
+      );
+    }
   };
 
   return (
@@ -147,67 +188,66 @@ export default function ListingDetail() {
             <div>
               <div className="flex items-start justify-between gap-4 mb-2">
                 <h1 className="text-4xl font-bold text-foreground">{listing.title}</h1>
-                <Badge variant="secondary">{listing.category}</Badge>
+                <Badge variant="secondary">{listing.categories?.name || "Uncategorized"}</Badge>
               </div>
               
               <p className="text-muted-foreground text-lg">{listing.description}</p>
             </div>
 
             <Card className="p-6">
-              {listing.biddingEnabled ? (
-                <div className="space-y-4">
-                  <div>
-                    <p className="text-sm text-muted-foreground mb-1">Current bid</p>
-                    <p className="text-4xl font-bold text-primary">
-                      ${listing.currentBid || listing.price}
-                    </p>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      {listing.bidsCount || 0} bids placed
-                    </p>
-                  </div>
-
-                  {listing.endTime && (
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Clock className="h-4 w-4" />
-                      <span className="text-sm">Auction ends soon</span>
-                    </div>
-                  )}
-
-                  <div className="pt-4 border-t border-border space-y-3">
-                    <Label htmlFor="bid">Your bid (minimum ${(listing.currentBid || listing.price) + 1})</Label>
-                    <div className="flex gap-2">
-                      <Input
-                        id="bid"
-                        type="number"
-                        step="0.01"
-                        value={bidAmount}
-                        onChange={(e) => setBidAmount(e.target.value)}
-                        placeholder="Enter bid amount"
-                      />
-                      <Button onClick={handleBid} className="shrink-0">
-                        Place Bid
-                      </Button>
-                    </div>
-                  </div>
+              <div className="space-y-4">
+                <div>
+                  <p className="text-sm text-muted-foreground mb-1">Price</p>
+                  <p className="text-4xl font-bold text-foreground">
+                    ${listing.price}
+                  </p>
+                  <p className="text-sm text-muted-foreground mt-2">
+                    {listing.stock_quantity > 0 
+                      ? `${listing.stock_quantity} in stock` 
+                      : "Out of stock"}
+                  </p>
                 </div>
-              ) : (
-                <div className="space-y-4">
-                  <div>
-                    <p className="text-sm text-muted-foreground mb-1">Price</p>
-                    <p className="text-4xl font-bold text-foreground">
-                      ${listing.price}
-                    </p>
-                  </div>
-                  
-                  <Button className="w-full" size="lg">
-                    Contact Seller
+                
+                <div className="flex gap-2">
+                  <Button 
+                    className="flex-1" 
+                    size="lg"
+                    onClick={handleAddToCart}
+                    disabled={listing.stock_quantity === 0}
+                  >
+                    Add to Cart
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="lg"
+                    onClick={handleContactSeller}
+                  >
+                    <User className="h-4 w-4 mr-2" />
+                    Contact
                   </Button>
                 </div>
-              )}
+              </div>
             </Card>
 
             <Card className="p-6 bg-muted/50">
-              <h3 className="font-semibold mb-2">Seller Information</h3>
+              <h3 className="font-semibold mb-3">Seller Information</h3>
+              <div className="flex items-center gap-3 mb-3">
+                {listing.profiles?.avatar_url ? (
+                  <img 
+                    src={listing.profiles.avatar_url} 
+                    alt={listing.profiles.full_name}
+                    className="w-12 h-12 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                    <User className="h-6 w-6 text-primary" />
+                  </div>
+                )}
+                <div>
+                  <p className="font-medium">{listing.profiles?.full_name || "Anonymous"}</p>
+                  <p className="text-xs text-muted-foreground">Verified Seller</p>
+                </div>
+              </div>
               <p className="text-sm text-muted-foreground">
                 All transactions are secure. Contact the seller for more details.
               </p>

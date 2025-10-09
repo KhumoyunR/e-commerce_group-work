@@ -1,94 +1,75 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { Header } from "@/components/Header";
-import { ListingCard, type Listing } from "@/components/ListingCard";
+import { ListingCard } from "@/components/ListingCard";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
-const SAMPLE_LISTINGS: Listing[] = [
-  {
-    id: "1",
-    title: "Vintage Leather Jacket",
-    description: "Authentic vintage leather jacket from the 80s, excellent condition with minimal wear. Perfect for collectors and fashion enthusiasts.",
-    price: 150,
-    images: ["https://images.unsplash.com/photo-1551028719-00167b16eac5?w=800&q=80"],
-    biddingEnabled: true,
-    currentBid: 175,
-    bidsCount: 8,
-    category: "Fashion",
-  },
-  {
-    id: "2",
-    title: "MacBook Pro 14\" M2",
-    description: "Like-new MacBook Pro with M2 chip, 16GB RAM, 512GB SSD. Used for 3 months, comes with original box and accessories.",
-    price: 1899,
-    images: ["https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&q=80"],
-    biddingEnabled: false,
-    category: "Electronics",
-  },
-  {
-    id: "3",
-    title: "Mid-Century Modern Chair",
-    description: "Beautiful teak wood chair with original upholstery. Designer piece from the 1960s, recently restored.",
-    price: 300,
-    images: ["https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=800&q=80"],
-    biddingEnabled: true,
-    currentBid: 325,
-    bidsCount: 5,
-    category: "Furniture",
-  },
-  {
-    id: "4",
-    title: "Professional Camera Kit",
-    description: "Canon EOS R6 with 24-70mm lens, extra batteries, SD cards, and carrying case. Perfect for professionals.",
-    price: 2200,
-    images: ["https://images.unsplash.com/photo-1606988299160-e65a8c18ed47?w=800&q=80"],
-    biddingEnabled: true,
-    currentBid: 2100,
-    bidsCount: 12,
-    category: "Electronics",
-  },
-  {
-    id: "5",
-    title: "Handmade Ceramic Vase",
-    description: "Unique handcrafted vase by local artist. Features beautiful glaze patterns and perfect craftsmanship.",
-    price: 85,
-    images: ["https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=800&q=80"],
-    biddingEnabled: false,
-    category: "Art",
-  },
-  {
-    id: "6",
-    title: "Mountain Bike - Carbon Frame",
-    description: "High-end carbon fiber mountain bike, full suspension, barely used. Includes pedals and accessories.",
-    price: 1500,
-    images: ["https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?w=800&q=80"],
-    biddingEnabled: true,
-    currentBid: 1450,
-    bidsCount: 3,
-    category: "Sports",
-  },
-];
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export default function Index() {
-  const [listings, setListings] = useState<Listing[]>([]);
-  const [filter, setFilter] = useState("all");
+  const [listings, setListings] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const stored = localStorage.getItem("listings");
-    if (stored) {
-      const storedListings = JSON.parse(stored);
-      setListings([...SAMPLE_LISTINGS, ...storedListings]);
-    } else {
-      setListings(SAMPLE_LISTINGS);
-      localStorage.setItem("listings", JSON.stringify([]));
-    }
-  }, []);
+    fetchCategories();
+    fetchListings();
+  }, [selectedCategory]);
 
-  const filteredListings = filter === "all" 
-    ? listings 
-    : filter === "auction"
-    ? listings.filter(l => l.biddingEnabled)
-    : listings.filter(l => !l.biddingEnabled);
+  const fetchCategories = async () => {
+    const { data, error } = await supabase
+      .from("categories")
+      .select("*")
+      .order("name");
+    
+    if (error) {
+      console.error("Error fetching categories:", error);
+      return;
+    }
+    
+    setCategories(data || []);
+  };
+
+  const fetchListings = async () => {
+    setLoading(true);
+    
+    let query = supabase
+      .from("listings")
+      .select(`
+        *,
+        categories (
+          id,
+          name,
+          slug
+        ),
+        profiles!listings_seller_id_fkey (
+          id,
+          full_name,
+          avatar_url
+        )
+      `)
+      .eq("is_active", true)
+      .order("created_at", { ascending: false });
+
+    if (selectedCategory !== "all") {
+      query = query.eq("category_id", selectedCategory);
+    }
+
+    const { data, error } = await query;
+    
+    if (error) {
+      console.error("Error fetching listings:", error);
+      toast.error("Failed to load listings");
+      setLoading(false);
+      return;
+    }
+    
+    setListings(data || []);
+    setLoading(false);
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -105,35 +86,52 @@ export default function Index() {
             Discover unique items or list your own. Join thousands of buyers and sellers in our trusted community.
           </p>
           <div className="flex flex-wrap gap-4 justify-center">
-            <Button size="lg" className="text-lg px-8">
-              Start Shopping
+            <Button size="lg" className="text-lg px-8" asChild>
+              <a href="#listings">Start Shopping</a>
             </Button>
-            <Button size="lg" variant="outline" className="text-lg px-8">
-              Sell an Item
+            <Button size="lg" variant="outline" className="text-lg px-8" asChild>
+              <Link to="/create">Sell an Item</Link>
             </Button>
           </div>
         </div>
       </section>
 
       {/* Listings Section */}
-      <main className="container mx-auto px-4 py-12">
-        <div className="mb-8">
-          <Tabs value={filter} onValueChange={setFilter} className="w-full">
-            <TabsList className="grid w-full max-w-md grid-cols-3">
-              <TabsTrigger value="all">All Items</TabsTrigger>
-              <TabsTrigger value="auction">Auctions</TabsTrigger>
-              <TabsTrigger value="fixed">Buy Now</TabsTrigger>
-            </TabsList>
-          </Tabs>
+      <main id="listings" className="container mx-auto px-4 py-12">
+        <div className="mb-8 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+          <h2 className="text-3xl font-bold text-foreground">Browse Listings</h2>
+          
+          <div className="flex gap-4 items-center w-full sm:w-auto">
+            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+              <SelectTrigger className="w-full sm:w-[200px]">
+                <SelectValue placeholder="All Categories" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Categories</SelectItem>
+                {categories.map((cat) => (
+                  <SelectItem key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
-        {filteredListings.length === 0 ? (
+        {loading ? (
           <div className="text-center py-20">
-            <p className="text-muted-foreground text-lg">No listings found. Be the first to list an item!</p>
+            <p className="text-muted-foreground text-lg">Loading listings...</p>
+          </div>
+        ) : listings.length === 0 ? (
+          <div className="text-center py-20">
+            <p className="text-muted-foreground text-lg mb-4">No listings found.</p>
+            <Button asChild>
+              <Link to="/create">Create First Listing</Link>
+            </Button>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredListings.map((listing) => (
+            {listings.map((listing) => (
               <ListingCard key={listing.id} listing={listing} />
             ))}
           </div>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
@@ -6,57 +6,119 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
-import { Upload, X } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Upload, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function CreateListing() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
-  const [category, setCategory] = useState("");
-  const [biddingEnabled, setBiddingEnabled] = useState(false);
-  const [images, setImages] = useState<string[]>([]);
+  const [stockQuantity, setStockQuantity] = useState("1");
+  const [categoryId, setCategoryId] = useState("");
+  const [categories, setCategories] = useState<any[]>([]);
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!user) {
+      navigate("/auth");
+      return;
+    }
+    
+    fetchCategories();
+  }, [user, navigate]);
+
+  const fetchCategories = async () => {
+    const { data, error } = await supabase
+      .from("categories")
+      .select("*")
+      .order("name");
+    
+    if (error) {
+      console.error("Error fetching categories:", error);
+      toast.error("Failed to load categories");
+      return;
+    }
+    
+    setCategories(data || []);
+  };
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files) {
-      const newImages = Array.from(files).map(file => URL.createObjectURL(file));
-      setImages(prev => [...prev, ...newImages].slice(0, 5));
+      const filesArray = Array.from(files);
+      const newPreviews = filesArray.map(file => URL.createObjectURL(file));
+      
+      setImageFiles(prev => [...prev, ...filesArray].slice(0, 5));
+      setImagePreviews(prev => [...prev, ...newPreviews].slice(0, 5));
     }
   };
 
   const removeImage = (index: number) => {
-    setImages(prev => prev.filter((_, i) => i !== index));
+    setImageFiles(prev => prev.filter((_, i) => i !== index));
+    setImagePreviews(prev => prev.filter((_, i) => i !== index));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!title || !description || !price || !category || images.length === 0) {
+    if (!user) {
+      toast.error("You must be logged in to create a listing");
+      navigate("/auth");
+      return;
+    }
+    
+    if (!title || !description || !price || !categoryId || imageFiles.length === 0) {
       toast.error("Please fill in all fields and upload at least one image");
       return;
     }
 
-    const newListing = {
-      id: Date.now().toString(),
-      title,
-      description,
-      price: parseFloat(price),
-      images,
-      biddingEnabled,
-      currentBid: biddingEnabled ? parseFloat(price) : undefined,
-      bidsCount: 0,
-      category,
-    };
+    setLoading(true);
 
-    // In a real app, this would save to a database
-    const existingListings = JSON.parse(localStorage.getItem("listings") || "[]");
-    localStorage.setItem("listings", JSON.stringify([...existingListings, newListing]));
+    try {
+      // Upload images to Supabase Storage (placeholder - storage bucket needs to be created)
+      const imageUrls: string[] = [];
+      
+      // For now, use placeholder images since storage isn't set up
+      // In production, you would upload to Supabase Storage
+      for (let i = 0; i < imageFiles.length; i++) {
+        imageUrls.push("https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&q=80");
+      }
 
-    toast.success("Listing created successfully!");
-    navigate("/");
+      // Insert listing into database
+      const { data, error } = await supabase
+        .from("listings")
+        .insert([{
+          title,
+          description,
+          price: parseFloat(price),
+          stock_quantity: parseInt(stockQuantity),
+          category_id: categoryId,
+          seller_id: user.id,
+          images: imageUrls,
+          condition: "new",
+          is_active: true,
+          slug: title.toLowerCase().replace(/\s+/g, '-')
+        }])
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      toast.success("Listing created successfully!");
+      navigate("/");
+    } catch (error: any) {
+      console.error("Error creating listing:", error);
+      toast.error(error.message || "Failed to create listing");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -74,9 +136,9 @@ export default function CreateListing() {
             <div className="space-y-2">
               <Label htmlFor="images">Images (up to 5)</Label>
               <div className="grid grid-cols-5 gap-4">
-                {images.map((image, index) => (
+                {imagePreviews.map((preview, index) => (
                   <div key={index} className="relative aspect-square rounded-lg overflow-hidden bg-muted">
-                    <img src={image} alt={`Upload ${index + 1}`} className="w-full h-full object-cover" />
+                    <img src={preview} alt={`Upload ${index + 1}`} className="w-full h-full object-cover" />
                     <button
                       type="button"
                       onClick={() => removeImage(index)}
@@ -87,7 +149,7 @@ export default function CreateListing() {
                   </div>
                 ))}
                 
-                {images.length < 5 && (
+                {imagePreviews.length < 5 && (
                   <label className="aspect-square rounded-lg border-2 border-dashed border-border hover:border-primary cursor-pointer flex items-center justify-center bg-muted/50 transition-colors">
                     <Upload className="h-8 w-8 text-muted-foreground" />
                     <input
@@ -114,12 +176,18 @@ export default function CreateListing() {
 
             <div className="space-y-2">
               <Label htmlFor="category">Category</Label>
-              <Input
-                id="category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                placeholder="e.g., Fashion, Electronics, Home"
-              />
+              <Select value={categoryId} onValueChange={setCategoryId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {categories.map((cat) => (
+                    <SelectItem key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="space-y-2">
@@ -133,32 +201,30 @@ export default function CreateListing() {
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="price">
-                {biddingEnabled ? "Starting Price" : "Price"} ($)
-              </Label>
-              <Input
-                id="price"
-                type="number"
-                step="0.01"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                placeholder="0.00"
-              />
-            </div>
-
-            <div className="flex items-center justify-between p-4 rounded-lg bg-muted/50">
-              <div className="space-y-0.5">
-                <Label htmlFor="bidding">Enable Bidding</Label>
-                <p className="text-sm text-muted-foreground">
-                  Allow buyers to place bids on your item
-                </p>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="price">Price ($)</Label>
+                <Input
+                  id="price"
+                  type="number"
+                  step="0.01"
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                  placeholder="0.00"
+                />
               </div>
-              <Switch
-                id="bidding"
-                checked={biddingEnabled}
-                onCheckedChange={setBiddingEnabled}
-              />
+
+              <div className="space-y-2">
+                <Label htmlFor="stock">Stock Quantity</Label>
+                <Input
+                  id="stock"
+                  type="number"
+                  value={stockQuantity}
+                  onChange={(e) => setStockQuantity(e.target.value)}
+                  placeholder="1"
+                  min="1"
+                />
+              </div>
             </div>
 
             <div className="flex gap-4">
@@ -170,8 +236,9 @@ export default function CreateListing() {
               >
                 Cancel
               </Button>
-              <Button type="submit" className="flex-1">
-                Create Listing
+              <Button type="submit" className="flex-1" disabled={loading}>
+                {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                {loading ? "Creating..." : "Create Listing"}
               </Button>
             </div>
           </form>
