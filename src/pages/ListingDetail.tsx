@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
+import { ReviewForm } from "@/components/ReviewForm";
+import { ReviewList } from "@/components/ReviewList";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ChevronLeft, ChevronRight, User, ShoppingCart } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,6 +20,7 @@ export default function ListingDetail() {
   const [listing, setListing] = useState<any | null>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [reviewRefresh, setReviewRefresh] = useState(0);
 
   useEffect(() => {
     if (id) {
@@ -267,6 +270,34 @@ export default function ListingDetail() {
               </p>
             </Card>
           </div>
+        </div>
+
+        {/* Reviews Section */}
+        <div className="mt-12 space-y-8">
+          <Card>
+            <CardHeader>
+              <CardTitle>Customer Reviews</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ReviewList listingId={id!} refreshTrigger={reviewRefresh} />
+            </CardContent>
+          </Card>
+
+          {user && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Write a Review</CardTitle>
+                <CardDescription>Share your experience with this product</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ReviewForm 
+                  listingId={id!} 
+                  sellerId={listing.seller_id}
+                  onReviewSubmitted={() => setReviewRefresh(prev => prev + 1)}
+                />
+              </CardContent>
+            </Card>
+          )}
         </div>
       </main>
     </div>

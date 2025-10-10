@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Clock } from "lucide-react";
+import { Star } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 export interface Listing {
   id: string;
@@ -22,6 +24,27 @@ interface ListingCardProps {
 }
 
 export const ListingCard = ({ listing }: ListingCardProps) => {
+  const [averageRating, setAverageRating] = useState<number | null>(null);
+  const [reviewCount, setReviewCount] = useState(0);
+
+  useEffect(() => {
+    fetchRating();
+  }, [listing.id]);
+
+  const fetchRating = async () => {
+    const { data } = await supabase
+      .from("reviews")
+      .select("rating")
+      .eq("listing_id", listing.id)
+      .eq("is_approved", true);
+
+    if (data && data.length > 0) {
+      const avg = data.reduce((sum, r) => sum + r.rating, 0) / data.length;
+      setAverageRating(avg);
+      setReviewCount(data.length);
+    }
+  };
+
   return (
     <Link to={`/listing/${listing.id}`}>
       <Card className="group overflow-hidden border-border hover:shadow-lg transition-all duration-300">
@@ -56,6 +79,13 @@ export const ListingCard = ({ listing }: ListingCardProps) => {
             </div>
             
             <div className="text-right">
+              {averageRating !== null && (
+                <div className="flex items-center gap-1 justify-end mb-1">
+                  <Star className="w-3 h-3 fill-primary text-primary" />
+                  <span className="text-xs font-medium">{averageRating.toFixed(1)}</span>
+                  <span className="text-xs text-muted-foreground">({reviewCount})</span>
+                </div>
+              )}
               <p className="text-xs text-muted-foreground">
                 {listing.stock_quantity > 0 
                   ? `${listing.stock_quantity} left` 
