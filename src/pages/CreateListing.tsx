@@ -82,13 +82,24 @@ export default function CreateListing() {
     setLoading(true);
 
     try {
-      // Upload images to Supabase Storage (placeholder - storage bucket needs to be created)
+      // Upload images to Supabase Storage
       const imageUrls: string[] = [];
       
-      // For now, use placeholder images since storage isn't set up
-      // In production, you would upload to Supabase Storage
-      for (let i = 0; i < imageFiles.length; i++) {
-        imageUrls.push("https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&q=80");
+      for (const file of imageFiles) {
+        const fileExt = file.name.split(".").pop();
+        const fileName = `${user.id}/${Date.now()}-${Math.random()}.${fileExt}`;
+        
+        const { error: uploadError } = await supabase.storage
+          .from("listings")
+          .upload(fileName, file);
+
+        if (uploadError) throw uploadError;
+
+        const { data: { publicUrl } } = supabase.storage
+          .from("listings")
+          .getPublicUrl(fileName);
+
+        imageUrls.push(publicUrl);
       }
 
       // Insert listing into database

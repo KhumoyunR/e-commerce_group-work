@@ -4,15 +4,17 @@ import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, User } from "lucide-react";
+import { ChevronLeft, ChevronRight, User, ShoppingCart } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useCart } from "@/hooks/useCart";
 import { toast } from "sonner";
 
 export default function ListingDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { addToCart } = useCart();
   const [listing, setListing] = useState<any | null>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -65,14 +67,25 @@ export default function ListingDetail() {
     toast.success("Contact functionality coming soon!");
   };
 
-  const handleAddToCart = async () => {
+  const handleAddToCart = () => {
     if (!user) {
       toast.error("Please login to add items to cart");
       navigate("/auth");
       return;
     }
-    
-    // Cart functionality will be implemented in next phase
+
+    if (!listing) return;
+
+    addToCart({
+      listingId: listing.id,
+      title: listing.title,
+      price: listing.price,
+      quantity: 1,
+      image: listing.images[0],
+      sellerId: listing.seller_id,
+      stockQuantity: listing.stock_quantity,
+    });
+
     toast.success("Added to cart!");
   };
 
@@ -215,7 +228,8 @@ export default function ListingDetail() {
                     onClick={handleAddToCart}
                     disabled={listing.stock_quantity === 0}
                   >
-                    Add to Cart
+                    <ShoppingCart className="h-4 w-4 mr-2" />
+                    {listing.stock_quantity === 0 ? "Out of Stock" : "Add to Cart"}
                   </Button>
                   <Button 
                     variant="outline" 
