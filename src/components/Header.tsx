@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Search, User, LogOut, ShoppingCart } from "lucide-react";
+import { Plus, Search, User, LogOut, ShoppingCart, MessageCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
@@ -46,6 +46,16 @@ export const Header = () => {
           </div>
 
           <div className="flex items-center gap-2">
+            {user && (
+              <Button 
+                variant="ghost" 
+                size="icon"
+                onClick={() => navigate("/messages")}
+              >
+                <MessageCircle className="h-5 w-5" />
+              </Button>
+            )}
+
             <Button 
               variant="ghost" 
               size="icon"

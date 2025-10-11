@@ -61,13 +61,37 @@ export default function ListingDetail() {
     setLoading(false);
   };
 
-  const handleContactSeller = () => {
+  const handleContactSeller = async () => {
     if (!user) {
       toast.error("Please login to contact the seller");
       navigate("/auth");
       return;
     }
-    toast.success("Contact functionality coming soon!");
+
+    if (user.id === listing?.seller_id) {
+      toast.error("You cannot message yourself");
+      return;
+    }
+
+    // Create initial message
+    const { error } = await supabase
+      .from("messages")
+      .insert({
+        sender_id: user.id,
+        recipient_id: listing.seller_id,
+        listing_id: id,
+        subject: `Inquiry about: ${listing.title}`,
+        message: `Hi, I'm interested in your listing "${listing.title}". Is it still available?`,
+      });
+
+    if (error) {
+      console.error("Error creating message:", error);
+      toast.error("Failed to send message");
+      return;
+    }
+
+    toast.success("Message sent! Check your messages.");
+    navigate("/messages");
   };
 
   const handleAddToCart = () => {
