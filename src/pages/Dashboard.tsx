@@ -201,10 +201,13 @@ export default function Dashboard() {
           </TabsContent>
           
           <TabsContent value="orders" className="mt-6">
+            <Button onClick={() => navigate("/orders")} className="mb-4">
+              View All Orders
+            </Button>
             <Card>
               <CardContent className="flex flex-col items-center justify-center py-12">
                 <ShoppingBag className="h-12 w-12 text-muted-foreground mb-4" />
-                <p className="text-muted-foreground">Orders functionality coming soon</p>
+                <p className="text-muted-foreground">Check your order history and track deliveries</p>
               </CardContent>
             </Card>
           </TabsContent>

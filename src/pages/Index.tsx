@@ -44,11 +44,6 @@ export default function Index() {
           id,
           name,
           slug
-        ),
-        profiles!listings_seller_id_fkey (
-          id,
-          full_name,
-          avatar_url
         )
       `)
       .eq("is_active", true)
