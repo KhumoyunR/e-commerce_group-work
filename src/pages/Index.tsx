@@ -74,18 +74,18 @@ export default function Index() {
       <section className="relative py-20 px-4 bg-gradient-to-br from-primary/10 via-background to-secondary/10">
         <div className="container mx-auto text-center max-w-4xl">
           <h1 className="text-5xl md:text-6xl font-bold text-foreground mb-6 leading-tight">
-            Buy & Sell Anything
-            <span className="block text-primary mt-2">Your Local Marketplace</span>
+            Pērc un Pārdod Visu
+            <span className="block text-primary mt-2">Tavs Vietējais Tirgus</span>
           </h1>
           <p className="text-xl text-muted-foreground mb-8">
-            Discover unique items or list your own. Join thousands of buyers and sellers in our trusted community.
+            Atklāj unikālus produktus vai izvieto savējos. Pievienojies tūkstošiem pircēju un pārdevēju mūsu uzticamajā kopienā.
           </p>
           <div className="flex flex-wrap gap-4 justify-center">
             <Button size="lg" className="text-lg px-8" asChild>
-              <a href="#listings">Start Shopping</a>
+              <a href="#listings">Sākt Iepirkties</a>
             </Button>
             <Button size="lg" variant="outline" className="text-lg px-8" asChild>
-              <Link to="/create">Sell an Item</Link>
+              <Link to="/create">Pārdot Preci</Link>
             </Button>
           </div>
         </div>
@@ -94,7 +94,7 @@ export default function Index() {
       {/* Listings Section */}
       <main id="listings" className="container mx-auto px-4 py-12">
         <div className="mb-8 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-          <h2 className="text-3xl font-bold text-foreground">Browse Listings</h2>
+          <h2 className="text-3xl font-bold text-foreground">Pārlūkot Sludinājumus</h2>
           
           <div className="flex gap-4 items-center w-full sm:w-auto">
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
@@ -102,7 +102,7 @@ export default function Index() {
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Categories</SelectItem>
+                <SelectItem value="all">Visas Kategorijas</SelectItem>
                 {categories.map((cat) => (
                   <SelectItem key={cat.id} value={cat.id}>
                     {cat.name}
@@ -115,13 +115,13 @@ export default function Index() {
 
         {loading ? (
           <div className="text-center py-20">
-            <p className="text-muted-foreground text-lg">Loading listings...</p>
+            <p className="text-muted-foreground text-lg">Ielādē sludinājumus...</p>
           </div>
         ) : listings.length === 0 ? (
           <div className="text-center py-20">
-            <p className="text-muted-foreground text-lg mb-4">No listings found.</p>
+            <p className="text-muted-foreground text-lg mb-4">Sludinājumi nav atrasti.</p>
             <Button asChild>
-              <Link to="/create">Create First Listing</Link>
+              <Link to="/create">Izveidot Pirmo Sludinājumu</Link>
             </Button>
           </div>
         ) : (

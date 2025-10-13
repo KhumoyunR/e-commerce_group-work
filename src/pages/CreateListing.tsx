@@ -42,7 +42,7 @@ export default function CreateListing() {
     
     if (error) {
       console.error("Error fetching categories:", error);
-      toast.error("Failed to load categories");
+      toast.error("Neizdevās ielādēt kategorijas");
       return;
     }
     
@@ -69,13 +69,13 @@ export default function CreateListing() {
     e.preventDefault();
     
     if (!user) {
-      toast.error("You must be logged in to create a listing");
+      toast.error("Tev ir jāpiesakās, lai izveidotu sludinājumu");
       navigate("/auth");
       return;
     }
     
     if (!title || !description || !price || !categoryId || imageFiles.length === 0) {
-      toast.error("Please fill in all fields and upload at least one image");
+      toast.error("Lūdzu aizpildi visus laukus un pievieno vismaz vienu attēlu");
       return;
     }
 
@@ -122,11 +122,11 @@ export default function CreateListing() {
 
       if (error) throw error;
 
-      toast.success("Listing created successfully!");
+      toast.success("Sludinājums veiksmīgi izveidots!");
       navigate("/");
     } catch (error: any) {
       console.error("Error creating listing:", error);
-      toast.error(error.message || "Failed to create listing");
+      toast.error(error.message || "Neizdevās izveidot sludinājumu");
     } finally {
       setLoading(false);
     }
@@ -138,14 +138,14 @@ export default function CreateListing() {
       
       <main className="container mx-auto px-4 py-8 max-w-3xl">
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-foreground mb-2">Create New Listing</h1>
-          <p className="text-muted-foreground">Fill in the details to list your item</p>
+          <h1 className="text-4xl font-bold text-foreground mb-2">Izveidot Jaunu Sludinājumu</h1>
+          <p className="text-muted-foreground">Aizpildi informāciju, lai publicētu savu preci</p>
         </div>
 
         <Card className="p-6">
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="images">Images (up to 5)</Label>
+              <Label htmlFor="images">Attēli (līdz 5)</Label>
               <div className="grid grid-cols-5 gap-4">
                 {imagePreviews.map((preview, index) => (
                   <div key={index} className="relative aspect-square rounded-lg overflow-hidden bg-muted">
@@ -176,20 +176,20 @@ export default function CreateListing() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="title">Title</Label>
+              <Label htmlFor="title">Nosaukums</Label>
               <Input
                 id="title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g., Vintage Leather Jacket"
+                placeholder="piemēram, Vintage Ādas Jaka"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="category">Category</Label>
+              <Label htmlFor="category">Kategorija</Label>
               <Select value={categoryId} onValueChange={setCategoryId}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select a category" />
+                  <SelectValue placeholder="Izvēlies kategoriju" />
                 </SelectTrigger>
                 <SelectContent>
                   {categories.map((cat) => (
@@ -202,19 +202,19 @@ export default function CreateListing() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description">Apraksts</Label>
               <Textarea
                 id="description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe your item in detail..."
+                placeholder="Apraksti savu preci detalizēti..."
                 rows={6}
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="price">Price ($)</Label>
+                <Label htmlFor="price">Cena (€)</Label>
                 <Input
                   id="price"
                   type="number"
@@ -226,7 +226,7 @@ export default function CreateListing() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="stock">Stock Quantity</Label>
+                <Label htmlFor="stock">Daudzums</Label>
                 <Input
                   id="stock"
                   type="number"
@@ -245,11 +245,11 @@ export default function CreateListing() {
                 onClick={() => navigate("/")}
                 className="flex-1"
               >
-                Cancel
+                Atcelt
               </Button>
               <Button type="submit" className="flex-1" disabled={loading}>
                 {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                {loading ? "Creating..." : "Create Listing"}
+                {loading ? "Izveido..." : "Izveidot Sludinājumu"}
               </Button>
             </div>
           </form>
