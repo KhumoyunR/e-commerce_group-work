@@ -141,8 +141,8 @@ export default function Index() {
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row justify-between items-center gap-6 text-muted-foreground">
             <div className="text-center md:text-left">
-              <p className="font-semibold text-foreground mb-2">Pērc un Pārdod</p>
-              <p className="text-sm">Tavs uzticamais tirgus kopš 2025</p>
+              <p className="font-bold text-foreground text-lg mb-2">Sētnieks</p>
+              <p className="text-sm">Tavs vietējais tirgus kopš 2025</p>
             </div>
             <div className="flex gap-8 text-sm">
               <a href="#" className="hover:text-primary transition-colors">Par mums</a>
