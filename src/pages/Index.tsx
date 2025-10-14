@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { ListingCard } from "@/components/ListingCard";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -57,7 +56,7 @@ export default function Index() {
     
     if (error) {
       console.error("Error fetching listings:", error);
-      toast.error("Failed to load listings");
+      toast.error("Neizdevās ielādēt sludinājumus");
       setLoading(false);
       return;
     }
@@ -71,35 +70,39 @@ export default function Index() {
       <Header />
       
       {/* Hero Section */}
-      <section className="relative py-20 px-4 bg-gradient-to-br from-primary/10 via-background to-secondary/10">
+      <section className="relative py-24 px-4 bg-[image:var(--gradient-hero)]">
         <div className="container mx-auto text-center max-w-4xl">
-          <h1 className="text-5xl md:text-6xl font-bold text-foreground mb-6 leading-tight">
-            Pērc un Pārdod Visu
-            <span className="block text-primary mt-2">Tavs Vietējais Tirgus</span>
+          <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-foreground mb-6 leading-tight tracking-tight">
+            Pērc un pārdod visu vienuviet
           </h1>
-          <p className="text-xl text-muted-foreground mb-8">
-            Atklāj unikālus produktus vai izvieto savējos. Pievienojies tūkstošiem pircēju un pārdevēju mūsu uzticamajā kopienā.
+          <p className="text-xl md:text-2xl text-muted-foreground mb-10 font-medium">
+            Atklāj tūkstošiem jaunu un unikālu produktu vai izvieto savējos!
           </p>
           <div className="flex flex-wrap gap-4 justify-center">
-            <Button size="lg" className="text-lg px-8" asChild>
-              <a href="#listings">Sākt Iepirkties</a>
+            <Button size="lg" className="text-base font-semibold px-8 py-6 rounded-xl uppercase tracking-wide hover:shadow-[var(--shadow-hover)] transition-all" asChild>
+              <a href="#listings">Apskatīt piedāvājumus</a>
             </Button>
-            <Button size="lg" variant="outline" className="text-lg px-8" asChild>
-              <Link to="/create">Pārdot Preci</Link>
+            <Button size="lg" variant="secondary" className="text-base font-semibold px-8 py-6 rounded-xl uppercase tracking-wide hover:shadow-[var(--shadow-hover)] transition-all" asChild>
+              <Link to="/create">Izveidot sludinājumu</Link>
             </Button>
           </div>
         </div>
       </section>
 
       {/* Listings Section */}
-      <main id="listings" className="container mx-auto px-4 py-12">
-        <div className="mb-8 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-          <h2 className="text-3xl font-bold text-foreground">Pārlūkot Sludinājumus</h2>
-          
+      <main id="listings" className="container mx-auto px-4 py-16">
+        <div className="mb-12 text-center">
+          <h2 className="text-4xl font-bold text-foreground mb-4 tracking-tight">Jaunākie piedāvājumi</h2>
+          <p className="text-muted-foreground text-lg italic">
+            "Tavs nākamais pirkums var būt tikai viena klikšķa attālumā."
+          </p>
+        </div>
+        
+        <div className="mb-8 flex justify-center">
           <div className="flex gap-4 items-center w-full sm:w-auto">
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-              <SelectTrigger className="w-full sm:w-[200px]">
-                <SelectValue placeholder="All Categories" />
+              <SelectTrigger className="w-full sm:w-[240px] rounded-lg">
+                <SelectValue placeholder="Visas Kategorijas" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Visas Kategorijas</SelectItem>
@@ -125,13 +128,30 @@ export default function Index() {
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
             {listings.map((listing) => (
               <ListingCard key={listing.id} listing={listing} />
             ))}
           </div>
         )}
       </main>
+
+      {/* Footer */}
+      <footer className="bg-muted py-12 mt-20">
+        <div className="container mx-auto px-4">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-6 text-muted-foreground">
+            <div className="text-center md:text-left">
+              <p className="font-semibold text-foreground mb-2">Pērc un Pārdod</p>
+              <p className="text-sm">Tavs uzticamais tirgus kopš 2025</p>
+            </div>
+            <div className="flex gap-8 text-sm">
+              <a href="#" className="hover:text-primary transition-colors">Par mums</a>
+              <a href="#" className="hover:text-primary transition-colors">Privātuma politika</a>
+              <a href="#" className="hover:text-primary transition-colors">Palīdzība</a>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

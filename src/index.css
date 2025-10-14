@@ -8,40 +8,48 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
+    /* Background - #F9FAFB */
     --background: 210 20% 98%;
-    --foreground: 222 47% 11%;
+    /* Text - #1F2937 */
+    --foreground: 217 19% 17%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 217 19% 17%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 217 19% 17%;
 
-    --primary: 186 75% 45%;
+    /* Primary - #00BFA6 */
+    --primary: 172 100% 37%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 15 80% 65%;
+    /* Secondary - #007B83 */
+    --secondary: 184 100% 26%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 210 15% 95%;
-    --muted-foreground: 215 16% 47%;
+    /* Muted/borders - #E5E7EB */
+    --muted: 220 13% 91%;
+    --muted-foreground: 220 9% 46%;
 
-    --accent: 186 75% 45%;
-    --accent-foreground: 0 0% 100%;
+    /* Accent - #F4A261 */
+    --accent: 27 87% 67%;
+    --accent-foreground: 217 19% 17%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 186 75% 45%;
+    /* Border - #E5E7EB */
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 172 100% 37%;
 
     --radius: 0.75rem;
     
-    --gradient-primary: linear-gradient(135deg, hsl(186 75% 45%), hsl(186 85% 55%));
-    --gradient-hero: linear-gradient(135deg, hsl(186 75% 45% / 0.1), hsl(15 80% 65% / 0.1));
-    --shadow-card: 0 4px 20px hsl(222 47% 11% / 0.08);
-    --shadow-hover: 0 8px 30px hsl(222 47% 11% / 0.12);
+    /* Custom gradients and shadows */
+    --gradient-primary: linear-gradient(135deg, hsl(172 100% 37%), hsl(172 100% 45%));
+    --gradient-hero: linear-gradient(135deg, hsl(172 100% 97%), hsl(0 0% 100%));
+    --shadow-card: 0 4px 10px hsl(0 0% 0% / 0.05);
+    --shadow-hover: 0 8px 20px hsl(0 0% 0% / 0.08);
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
     --sidebar-background: 0 0% 98%;
@@ -62,44 +70,44 @@ All colors MUST be HSL.
   }
 
   .dark {
-    --background: 222 47% 11%;
+    --background: 217 19% 17%;
     --foreground: 210 20% 98%;
 
-    --card: 222 40% 15%;
+    --card: 217 19% 20%;
     --card-foreground: 210 20% 98%;
 
-    --popover: 222 40% 15%;
+    --popover: 217 19% 20%;
     --popover-foreground: 210 20% 98%;
 
-    --primary: 186 75% 45%;
+    --primary: 172 100% 37%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 15 80% 65%;
+    --secondary: 184 100% 26%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 217 33% 18%;
-    --muted-foreground: 215 20% 65%;
+    --muted: 217 19% 25%;
+    --muted-foreground: 220 13% 65%;
 
-    --accent: 186 75% 45%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 27 87% 67%;
+    --accent-foreground: 217 19% 17%;
 
     --destructive: 0 63% 31%;
     --destructive-foreground: 210 20% 98%;
 
-    --border: 217 33% 18%;
-    --input: 217 33% 18%;
-    --ring: 186 75% 45%;
+    --border: 217 19% 25%;
+    --input: 217 19% 25%;
+    --ring: 172 100% 37%;
     
-    --shadow-card: 0 4px 20px hsl(0 0% 0% / 0.3);
-    --shadow-hover: 0 8px 30px hsl(0 0% 0% / 0.4);
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
+    --shadow-card: 0 4px 10px hsl(0 0% 0% / 0.3);
+    --shadow-hover: 0 8px 20px hsl(0 0% 0% / 0.4);
+    --sidebar-background: 217 19% 17%;
+    --sidebar-foreground: 210 20% 98%;
+    --sidebar-primary: 172 100% 37%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-accent: 217 19% 25%;
+    --sidebar-accent-foreground: 210 20% 98%;
+    --sidebar-border: 217 19% 25%;
+    --sidebar-ring: 172 100% 37%;
   }
 }
 

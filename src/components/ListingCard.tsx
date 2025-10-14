@@ -47,49 +47,50 @@ export const ListingCard = ({ listing }: ListingCardProps) => {
 
   return (
     <Link to={`/listing/${listing.id}`}>
-      <Card className="group overflow-hidden border-border hover:shadow-lg transition-all duration-300">
-        <div className="aspect-square overflow-hidden bg-muted">
+      <Card className="group overflow-hidden border-border rounded-xl shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-hover)] hover:-translate-y-1 transition-all duration-300">
+        <div className="aspect-square overflow-hidden bg-muted relative">
           <img
             src={listing.images[0]}
             alt={listing.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
           />
+          <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/5 transition-colors duration-300"></div>
         </div>
         
-        <div className="p-4 space-y-3">
+        <div className="p-5 space-y-3">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-semibold text-lg line-clamp-1 text-foreground">
+            <h3 className="font-bold text-lg line-clamp-1 text-foreground group-hover:text-primary transition-colors">
               {listing.title}
             </h3>
-            <Badge variant="secondary" className="shrink-0 text-xs">
-              {listing.categories?.name || "Other"}
+            <Badge variant="secondary" className="shrink-0 text-xs font-semibold">
+              {listing.categories?.name || "Cits"}
             </Badge>
           </div>
           
-          <p className="text-sm text-muted-foreground line-clamp-2">
+          <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
             {listing.description}
           </p>
           
-          <div className="flex items-center justify-between pt-2 border-t border-border">
+          <div className="flex items-center justify-between pt-3 border-t border-border">
             <div>
-              <p className="text-xs text-muted-foreground">Price</p>
-              <p className="text-xl font-bold text-foreground">
-                ${listing.price}
+              <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Cena</p>
+              <p className="text-2xl font-bold text-foreground">
+                €{listing.price}
               </p>
             </div>
             
             <div className="text-right">
               {averageRating !== null && (
                 <div className="flex items-center gap-1 justify-end mb-1">
-                  <Star className="w-3 h-3 fill-primary text-primary" />
-                  <span className="text-xs font-medium">{averageRating.toFixed(1)}</span>
+                  <Star className="w-4 h-4 fill-accent text-accent" />
+                  <span className="text-sm font-bold">{averageRating.toFixed(1)}</span>
                   <span className="text-xs text-muted-foreground">({reviewCount})</span>
                 </div>
               )}
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted-foreground font-medium">
                 {listing.stock_quantity > 0 
-                  ? `${listing.stock_quantity} left` 
-                  : "Sold out"}
+                  ? `${listing.stock_quantity} pieejami` 
+                  : "Izpārdots"}
               </p>
             </div>
           </div>
